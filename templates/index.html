@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h2 class="m-0">📊 Riepilogo Mensile</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('aggiungi') }}" class="btn btn-primary">➕ Aggiungi</a>
+    <a href="{{ url_for('statistiche', filtro=filtro) }}" class="btn btn-outline-dark">📈 Statistiche</a>
+  </div>
+</div>
+
+<form class="mb-3">
+  <label class="form-label me-2">Filtro:</label>
+  <select name="filtro" class="form-select d-inline-block" style="width:auto" onchange="this.form.submit()">
+    <option value="all" {% if filtro=='all' %}selected{% endif %}>Tutto (reali + proiezioni)</option>
+    <option value="reali" {% if filtro=='reali' %}selected{% endif %}>Solo reali</option>
+    <option value="proiezioni" {% if filtro=='proiezioni' %}selected{% endif %}>Solo proiezioni</option>
+  </select>
+</form>
+
+<table class="table table-bordered table-hover bg-white">
+  <thead class="table-dark">
+    <tr><th>Mese</th><th>Totale Provvigioni (€)</th><th>Numero Voci</th></tr>
+  </thead>
+  <tbody>
+    {% for mese in mesi %}
+    <tr>
+      <td><a href="{{ url_for('dettagli_mese', mese=mese.nome) }}">{{ mese.nome }}</a></td>
+      <td><strong>{{ "%.2f"|format(mese.totale) }}</strong></td>
+      <td>{{ mese.dettagli|length }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

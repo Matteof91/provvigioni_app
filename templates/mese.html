@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dettagli{% endblock %}
+{% block content %}
+<h2>📅 Voci di {{ mese }}</h2>
+<div class="d-flex justify-content-between mb-3">
+  <a href="{{ url_for('index') }}" class="btn btn-secondary">⬅ Torna</a>
+  <button onclick="window.print()" class="btn btn-outline-primary">🖨️ Esporta PDF</button>
+</div>
+
+<div class="mb-3">
+  <input type="text" id="search" class="form-control" placeholder="Cerca cliente o nota...">
+</div>
+
+{% if dettagli %}
+<table class="table table-striped bg-white shadow-sm" id="lista">
+  <thead class="table-dark">
+    <tr>
+      <th>Cliente</th><th>Tipo</th><th>Nota</th>
+      <th>Valore (€)</th><th>Provvigione (€)</th><th>Ricorrente</th><th>Azioni</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in dettagli %}
+    <tr>
+      <td class="col-nome">{{ r[1] }}</td>
+      <td>{{ r[2] }}</td>
+      <td class="col-nota">{{ r[6] }}</td>
+      <td>{{ "%.2f"|format(r[3]) }}</td>
+      <td>{{ "%.2f"|format(r[4]) }}</td>
+      <td>{% if r[5]==1 %}✔{% else %}✘{% endif %}</td>
+      <td>
+        {% if r[0] != None %}
+          <a href="{{ url_for('modifica', id=r[0]) }}" class="btn btn-sm btn-warning">✏️</a>
+          <a href="{{ url_for('elimina', id=r[0]) }}" class="btn btn-sm btn-danger" onclick="return confirm('Eliminare?')">🗑</a>
+        {% else %}
+          <span class="text-muted">—</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="alert alert-info">Nessuna voce in questo mese.</p>
+{% endif %}
+
+<style>
+@media print { .btn, #search, nav { display:none !important } body { background:#fff } }
+</style>
+<script>
+document.getElementById('search').addEventListener('input', function(){
+  const term = this.value.toLowerCase();
+  document.querySelectorAll('#lista tbody tr').forEach(tr => {
+    const nome = tr.querySelector('.col-nome').textContent.toLowerCase();
+    const nota = tr.querySelector('.col-nota').textContent.toLowerCase();
+    tr.style.display = (nome.includes(term) || nota.includes(term)) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}
